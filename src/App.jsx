@@ -1,9 +1,14 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminAssignments from "./pages/AdminAssignments";
+import AdminStudents from "./pages/AdminStudents";
 import StudentDashboard from "./pages/StudentDashboard";
+import StudentAssignments from "./pages/StudentAssignments";
+import StudentProgress from "./pages/StudentProgress";
+import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 const App = () => {
@@ -14,6 +19,7 @@ const App = () => {
             <Routes>
                 <Route path="/" element={<Login />} />
 
+                {/* Admin routes */}
                 <Route
                     path="/admin"
                     element={
@@ -24,6 +30,25 @@ const App = () => {
                 />
 
                 <Route
+                    path="/admin/assignments"
+                    element={
+                        <ProtectedRoute allowedRole="admin">
+                            <AdminAssignments />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin/students"
+                    element={
+                        <ProtectedRoute allowedRole="admin">
+                            <AdminStudents />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* Student routes */}
+                <Route
                     path="/student"
                     element={
                         <ProtectedRoute allowedRole="student">
@@ -33,9 +58,25 @@ const App = () => {
                 />
 
                 <Route
-                    path="*"
-                    element={<Navigate to="/" replace />}
+                    path="/student/assignments"
+                    element={
+                        <ProtectedRoute allowedRole="student">
+                            <StudentAssignments />
+                        </ProtectedRoute>
+                    }
                 />
+
+                <Route
+                    path="/student/progress"
+                    element={
+                        <ProtectedRoute allowedRole="student">
+                            <StudentProgress />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/* Invalid route fallback */}
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </>
     );

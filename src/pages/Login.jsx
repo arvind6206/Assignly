@@ -10,6 +10,8 @@ import RoleSelector from "../components/auth/RoleSelector";
 import UserSelector from "../components/auth/UserSelector";
 import LoginIllustration from "../components/auth/LoginIllustrator";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const Login = () => {
     const [role, setRole] = useState("student");
     const [selectedUser, setSelectedUser] = useState("");
@@ -150,7 +152,7 @@ const Login = () => {
 
                     {/* Footer */}
                     <p className="mt-10 text-center text-xs text-slate-400">
-                        © {new Date().getFullYear()} Assignly.
+                        © {CURRENT_YEAR} Assignly.
                         Built for better learning.
                     </p>
 

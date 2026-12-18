@@ -1,16 +1,48 @@
-# React + Vite
+# Assignly — Student Assignment Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Assignly is a responsive React-based frontend assignment management platform that allows professors to create and distribute assignments, monitor student submissions, and track class completion rates—while enabling students to view coursework, access Google Drive submission links, confirm submissions, and monitor their academic progress.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** & **Vite**
+- **Tailwind CSS v4**
+- **React Router DOM**
+- **React Context API** + `localStorage` persistence
+- **Lucide React** icons
+- **React Hot Toast** notifications
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# Install dependencies
+npm install
 
-## Expanding the Oxlint configuration
+# Start development server
+npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+# Run linter
+npm run lint
+
+# Build for production
+npm run build
+```
+
+## Demo Accounts
+
+No password is required—select a role and account on the login screen:
+
+- **Professors:**
+  - Professor Sharma
+  - Professor Singh
+- **Students:**
+  - Arvind Vishwkarma
+  - Rahul Kumar
+  - Priya Singh
+  - Aman Verma
+  - Sneha Gupta
+
+## Key Features
+
+- **Role-Based Access & Persistence:** Separate Professor (`/admin/*`) and Student (`/student/*`) dashboards with `localStorage` persistence across refreshes.
+- **Professor Dashboard:** Create, edit, and delete assignments; allocate to all or selected students; track individual student submission status and timestamps; monitor class completion percentages.
+- **Student Dashboard:** View assigned tasks, open Google Drive submission links, complete two-step submission confirmation (preventing duplicates), and monitor submitted, pending, and overdue assignments.
