@@ -1,0 +1,44 @@
+[
+  {
+    "id": "admin1",
+    "name": "Professor Sharma",
+    "email": "sharma@example.com",
+    "role": "admin"
+  },
+  {
+    "id": "admin2",
+    "name": "Professor Singh",
+    "email": "singh@example.com",
+    "role": "admin"
+  },
+  {
+    "id": "student1",
+    "name": "Arvind Vishwkarma",
+    "email": "arvind@example.com",
+    "role": "student"
+  },
+  {
+    "id": "student2",
+    "name": "Rahul Kumar",
+    "email": "rahul@example.com",
+    "role": "student"
+  },
+  {
+    "id": "student3",
+    "name": "Priya Singh",
+    "email": "priya@example.com",
+    "role": "student"
+  },
+  {
+    "id": "student4",
+    "name": "Aman Verma",
+    "email": "aman@example.com",
+    "role": "student"
+  },
+  {
+    "id": "student5",
+    "name": "Sneha Gupta",
+    "email": "sneha@example.com",
+    "role": "student"
+  }
+]
