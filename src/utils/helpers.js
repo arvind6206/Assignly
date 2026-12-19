@@ -1,15 +1,14 @@
-/**
- * Calculate rounded completion percentage; returns 0 when total is zero or negative.
- */
+ //Calculate rounded completion percentage; returns 0 when total is zero or negative.
+ 
 export const calculatePercentage = (completed, total) => {
     if (!total || total <= 0) return 0;
 
     return Math.min(100, Math.max(0, Math.round((completed / total) * 100)));
 };
 
-/**
- * Format a date string or Date instance as "DD Mon YYYY".
- */
+
+ // Format a date string
+
 export const formatDate = (date) => {
     if (!date) return "N/A";
 
@@ -23,9 +22,9 @@ export const formatDate = (date) => {
     });
 };
 
-/**
- * Format an ISO timestamp as "DD Mon YYYY, HH:MM AM/PM".
- */
+
+ // Format an ISO timestamp as "DD Mon YYYY, HH:MM AM/PM".
+
 export const formatDateTime = (date) => {
     if (!date) return "N/A";
 
@@ -41,9 +40,9 @@ export const formatDateTime = (date) => {
     });
 };
 
-/**
- * Return today's local date formatted as YYYY-MM-DD.
- */
+
+ // Return today's local date formatted as YYYY-MM-DD.
+ 
 export const getTodayDateString = () => {
     const now = new Date();
     const year = now.getFullYear();
@@ -52,9 +51,9 @@ export const getTodayDateString = () => {
     return `${year}-${month}-${day}`;
 };
 
-/**
- * Check whether an assignment dueDate (YYYY-MM-DD) has passed end-of-day.
- */
+
+ // Check whether an assignment dueDate (YYYY-MM-DD) has passed end-of-day.
+ 
 export const isOverdue = (dueDate) => {
     if (!dueDate) return false;
 
@@ -64,9 +63,9 @@ export const isOverdue = (dueDate) => {
     return new Date() > deadline;
 };
 
-/**
- * Extract up to 2 uppercase initials from a full name.
- */
+
+ // Extract up to 2 uppercase initials from a full name.
+
 export const getInitials = (name) => {
     if (!name || typeof name !== "string") return "?";
 
@@ -81,9 +80,9 @@ export const getInitials = (name) => {
     );
 };
 
-/**
- * Generate a unique identifier with fallback if crypto.randomUUID is unavailable.
- */
+
+ // Generate a unique identifier with fallback if crypto.randomUUID is unavailable.
+ 
 export const generateId = () => {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
         return crypto.randomUUID();
