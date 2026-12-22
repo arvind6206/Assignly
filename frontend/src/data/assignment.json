@@ -1,76 +1,68 @@
 [
-    {
-        "id": "assignment1",
-        "title": "JavaScript Fundamentals",
-        "description": "Complete the exercises on variables, functions, arrays and objects in JavaScript.",
-        "dueDate": "2026-12-25",
-        "driveLink": "https://drive.google.com/",
-        "createdBy": "admin1",
-        "assignedTo": [
-            "student1",
-            "student2",
-            "student3",
-            "student4",
-            "student5"
-        ],
-        "createdAt": "2026-12-15T10:00:00Z"
-    },
-    {
-        "id": "assignment2",
-        "title": "React Hooks Assignment",
-        "description": "Build a React application using useState, useEffect and useContext hooks.",
-        "dueDate": "2026-12-28",
-        "driveLink": "https://drive.google.com/",
-        "createdBy": "admin1",
-        "assignedTo": [
-            "student1",
-            "student2",
-            "student3"
-        ],
-        "createdAt": "2026-12-16T10:00:00Z"
-    },
-    {
-        "id": "assignment3",
-        "title": "Responsive Web Design",
-        "description": "Design a responsive portfolio website using HTML, CSS and Tailwind CSS.",
-        "dueDate": "2026-12-30",
-        "driveLink": "https://drive.google.com/",
-        "createdBy": "admin1",
-        "assignedTo": [
-            "student2",
-            "student4",
-            "student5"
-        ],
-        "createdAt": "2026-12-17T10:00:00Z"
-    },
-    {
-        "id": "assignment4",
-        "title": "Database Management System",
-        "description": "Write SQL queries covering joins, aggregation and subqueries.",
-        "dueDate": "2026-12-26",
-        "driveLink": "https://drive.google.com/",
-        "createdBy": "admin2",
-        "assignedTo": [
-            "student1",
-            "student2",
-            "student3",
-            "student4",
-            "student5"
-        ],
-        "createdAt": "2026-12-15T11:00:00Z"
-    },
-    {
-        "id": "assignment5",
-        "title": "Object Oriented Programming",
-        "description": "Implement inheritance, polymorphism, abstraction and encapsulation using Java.",
-        "dueDate": "2027-01-05",
-        "driveLink": "https://drive.google.com/",
-        "createdBy": "admin2",
-        "assignedTo": [
-            "student1",
-            "student3",
-            "student5"
-        ],
-        "createdAt": "2026-12-17T11:00:00Z"
-    }
+  {
+    "id": "assignment1",
+    "courseId": "course1",
+    "title": "JavaScript Async & ES6 Lab",
+    "description": "Complete the exercises on promises, async/await, destructuring, and array transformations. Upload your zipped project folder to the OneDrive link.",
+    "deadline": "2026-12-20T23:59",
+    "oneDriveLink": "https://onedrive.live.com/?id=cs301-js-async-lab",
+    "submissionType": "individual",
+    "createdBy": "admin1",
+    "createdAt": "2026-12-12T10:00:00Z"
+  },
+  {
+    "id": "assignment2",
+    "courseId": "course1",
+    "title": "Collaborative React Capstone",
+    "description": "Build a multi-view React workspace with reusable hooks and Context state management as a team. Upload your build report and source archive to OneDrive.",
+    "deadline": "2026-12-28T23:59",
+    "oneDriveLink": "https://1drv.ms/f/s!AssignlyCS301Capstone",
+    "submissionType": "group",
+    "createdBy": "admin1",
+    "createdAt": "2026-12-16T10:00:00Z"
+  },
+  {
+    "id": "assignment3",
+    "courseId": "course2",
+    "title": "Accessible Component Library",
+    "description": "Design and implement a responsive button, modal, and form field suite with full keyboard navigation and ARIA support.",
+    "deadline": "2026-12-30T18:00",
+    "oneDriveLink": "https://onedrive.live.com/?id=cs305-ui-library",
+    "submissionType": "individual",
+    "createdBy": "admin1",
+    "createdAt": "2026-12-17T10:00:00Z"
+  },
+  {
+    "id": "assignment4",
+    "courseId": "course3",
+    "title": "Complex SQL Joins & Indexing",
+    "description": "Write optimized SQL queries covering multi-table joins, window functions, and composite indexes. Submit your SQL script on OneDrive.",
+    "deadline": "2026-12-26T23:59",
+    "oneDriveLink": "https://onedrive.live.com/?id=cs402-sql-joins",
+    "submissionType": "individual",
+    "createdBy": "admin2",
+    "createdAt": "2026-12-15T11:00:00Z"
+  },
+  {
+    "id": "assignment5",
+    "courseId": "course3",
+    "title": "E-Commerce Schema Normalization",
+    "description": "Collaborate with your group to normalize an e-commerce schema up to BCNF and upload the ER diagram PDF to OneDrive.",
+    "deadline": "2027-01-04T17:00",
+    "oneDriveLink": "https://1drv.ms/f/s!AssignlyCS402SchemaGroup",
+    "submissionType": "group",
+    "createdBy": "admin2",
+    "createdAt": "2026-12-18T09:30:00Z"
+  },
+  {
+    "id": "assignment6",
+    "courseId": "course4",
+    "title": "Design Patterns Architecture Deck",
+    "description": "As a team, refactor a legacy ordering module using Strategy, Observer, and Factory patterns and upload the UML deck to OneDrive.",
+    "deadline": "2027-01-08T23:59",
+    "oneDriveLink": "https://onedrive.live.com/?id=cs410-patterns-deck",
+    "submissionType": "group",
+    "createdBy": "admin2",
+    "createdAt": "2026-12-19T11:00:00Z"
+  }
 ]

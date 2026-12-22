@@ -1,0 +1,42 @@
+[
+  {
+    "id": "course1",
+    "code": "CS301",
+    "title": "Full-Stack Web Development",
+    "semester": "Fall 2026",
+    "description": "Modern JavaScript, React component architecture, state management, and responsive UI engineering.",
+    "professorId": "admin1",
+    "enrolledStudents": ["student1", "student2", "student3", "student4", "student5"],
+    "color": "indigo"
+  },
+  {
+    "id": "course2",
+    "code": "CS305",
+    "title": "UI Engineering & Design Systems",
+    "semester": "Fall 2026",
+    "description": "Accessible interface patterns, Tailwind CSS architecture, and design system tokens.",
+    "professorId": "admin1",
+    "enrolledStudents": ["student1", "student2", "student3", "student4"],
+    "color": "violet"
+  },
+  {
+    "id": "course3",
+    "code": "CS402",
+    "title": "Database Management Systems",
+    "semester": "Fall 2026",
+    "description": "Relational algebra, normalization, complex SQL joins, indexing, and transaction processing.",
+    "professorId": "admin2",
+    "enrolledStudents": ["student1", "student2", "student3", "student4", "student5"],
+    "color": "emerald"
+  },
+  {
+    "id": "course4",
+    "code": "CS410",
+    "title": "Object-Oriented Software Engineering",
+    "semester": "Fall 2026",
+    "description": "Design patterns, SOLID principles, modular architecture, and collaborative team workflows.",
+    "professorId": "admin2",
+    "enrolledStudents": ["student1", "student3", "student5"],
+    "color": "amber"
+  }
+]

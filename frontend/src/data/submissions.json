@@ -1,44 +1,56 @@
 [
-    {
-        "id": "submission1",
-        "assignmentId": "assignment1",
-        "studentId": "student1",
-        "status": "submitted",
-        "submittedAt": "2026-12-17T10:30:00Z"
-    },
-    {
-        "id": "submission2",
-        "assignmentId": "assignment1",
-        "studentId": "student2",
-        "status": "submitted",
-        "submittedAt": "2026-12-17T11:00:00Z"
-    },
-    {
-        "id": "submission3",
-        "assignmentId": "assignment1",
-        "studentId": "student3",
-        "status": "submitted",
-        "submittedAt": "2026-12-17T12:00:00Z"
-    },
-    {
-        "id": "submission4",
-        "assignmentId": "assignment2",
-        "studentId": "student2",
-        "status": "submitted",
-        "submittedAt": "2026-12-18T09:00:00Z"
-    },
-    {
-        "id": "submission5",
-        "assignmentId": "assignment4",
-        "studentId": "student1",
-        "status": "submitted",
-        "submittedAt": "2026-12-17T14:00:00Z"
-    },
-    {
-        "id": "submission6",
-        "assignmentId": "assignment4",
-        "studentId": "student4",
-        "status": "submitted",
-        "submittedAt": "2026-12-17T15:00:00Z"
-    }
+  {
+    "id": "submission1",
+    "assignmentId": "assignment1",
+    "courseId": "course1",
+    "submissionType": "individual",
+    "studentId": "student1",
+    "acknowledgedBy": "student1",
+    "submittedAt": "2026-12-18T10:30:00Z"
+  },
+  {
+    "id": "submission2",
+    "assignmentId": "assignment1",
+    "courseId": "course1",
+    "submissionType": "individual",
+    "studentId": "student2",
+    "acknowledgedBy": "student2",
+    "submittedAt": "2026-12-19T11:15:00Z"
+  },
+  {
+    "id": "submission3",
+    "assignmentId": "assignment1",
+    "courseId": "course1",
+    "submissionType": "individual",
+    "studentId": "student3",
+    "acknowledgedBy": "student3",
+    "submittedAt": "2026-12-20T16:45:00Z"
+  },
+  {
+    "id": "submission4",
+    "assignmentId": "assignment2",
+    "courseId": "course1",
+    "submissionType": "group",
+    "groupId": "group1",
+    "acknowledgedBy": "student1",
+    "submittedAt": "2026-12-21T14:20:00Z"
+  },
+  {
+    "id": "submission5",
+    "assignmentId": "assignment4",
+    "courseId": "course3",
+    "submissionType": "individual",
+    "studentId": "student1",
+    "acknowledgedBy": "student1",
+    "submittedAt": "2026-12-19T14:00:00Z"
+  },
+  {
+    "id": "submission6",
+    "assignmentId": "assignment4",
+    "courseId": "course3",
+    "submissionType": "individual",
+    "studentId": "student4",
+    "acknowledgedBy": "student4",
+    "submittedAt": "2026-12-20T15:10:00Z"
+  }
 ]

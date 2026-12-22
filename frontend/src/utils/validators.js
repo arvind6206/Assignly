@@ -1,30 +1,26 @@
-import { getTodayDateString } from "./helpers";
+import { parseDeadlineDate } from "./helpers";
 
 /**
- * Validate a YYYY-MM-DD string represents a real calendar date.
+ * Validate standard email format.
  */
-export const isValidDateString = (value) => {
+export const isValidEmail = (value) => {
     if (!value || typeof value !== "string") return false;
-
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-    if (!match) return false;
-
-    const year = Number(match[1]);
-    const month = Number(match[2]);
-    const day = Number(match[3]);
-
-    const date = new Date(year, month - 1, day);
-    return (
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day
-    );
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 };
 
 /**
- * Validate that a URL points to Google Drive or Google Docs over HTTP/HTTPS.
+ * Validate a date-time string ("YYYY-MM-DDTHH:mm") or date string.
  */
-export const isValidGoogleDriveUrl = (value) => {
+export const isValidDeadlineString = (value) => {
+    if (!value || typeof value !== "string") return false;
+    const parsed = parseDeadlineDate(value);
+    return parsed !== null;
+};
+
+/**
+ * Validate that a URL is a valid OneDrive / SharePoint HTTP(S) link.
+ */
+export const isValidOneDriveUrl = (value) => {
     if (!value || typeof value !== "string") return false;
 
     try {
@@ -35,10 +31,11 @@ export const isValidGoogleDriveUrl = (value) => {
 
         const host = parsed.hostname.toLowerCase();
         return (
-            host === "drive.google.com" ||
-            host.endsWith(".drive.google.com") ||
-            host === "docs.google.com" ||
-            host.endsWith(".docs.google.com")
+            host === "onedrive.live.com" ||
+            host === "1drv.ms" ||
+            host.endsWith(".onedrive.com") ||
+            host === "onedrive.com" ||
+            host.endsWith(".sharepoint.com")
         );
     } catch {
         return false;
@@ -46,12 +43,84 @@ export const isValidGoogleDriveUrl = (value) => {
 };
 
 /**
+ * Validate Login form fields.
+ */
+export const validateLoginForm = ({ email, password }) => {
+    const errors = {};
+
+    const cleanEmail = (email || "").trim();
+    if (!cleanEmail) {
+        errors.email = "Email address is required.";
+    } else if (!isValidEmail(cleanEmail)) {
+        errors.email = "Please enter a valid email address.";
+    }
+
+    if (!password) {
+        errors.password = "Password is required.";
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors
+    };
+};
+
+/**
+ * Validate Register form fields.
+ */
+export const validateRegisterForm = ({
+    name,
+    email,
+    password,
+    confirmPassword,
+    role
+}) => {
+    const errors = {};
+
+    const cleanName = (name || "").trim();
+    if (!cleanName) {
+        errors.name = "Full name is required.";
+    } else if (cleanName.length < 2) {
+        errors.name = "Name must be at least 2 characters.";
+    } else if (cleanName.length > 80) {
+        errors.name = "Name must be 80 characters or fewer.";
+    }
+
+    const cleanEmail = (email || "").trim();
+    if (!cleanEmail) {
+        errors.email = "Email address is required.";
+    } else if (!isValidEmail(cleanEmail)) {
+        errors.email = "Please enter a valid email address.";
+    }
+
+    if (!password) {
+        errors.password = "Password is required.";
+    } else if (password.length < 6) {
+        errors.password = "Password must be at least 6 characters.";
+    }
+
+    if (!confirmPassword) {
+        errors.confirmPassword = "Please confirm your password.";
+    } else if (confirmPassword !== password) {
+        errors.confirmPassword = "Passwords do not match.";
+    }
+
+    if (role !== "student" && role !== "admin") {
+        errors.role = "Please choose Student or Professor.";
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors
+    };
+};
+
+/**
  * Validate assignment creation/edit form fields.
- * Returns { isValid: boolean, errors: Record<string, string> }.
  */
 export const validateAssignmentForm = (
     data,
-    { isEdit = false, originalDueDate = "" } = {}
+    { isEdit = false, originalDeadline = "" } = {}
 ) => {
     const errors = {};
 
@@ -73,27 +142,87 @@ export const validateAssignmentForm = (
         errors.description = "Description must be 1000 characters or fewer.";
     }
 
-    const dueDate = (data.dueDate || "").trim();
-    if (!dueDate) {
-        errors.dueDate = "Due date is required.";
-    } else if (!isValidDateString(dueDate)) {
-        errors.dueDate = "Please enter a valid due date.";
-    } else if (!isEdit || dueDate !== originalDueDate) {
-        if (dueDate < getTodayDateString()) {
-            errors.dueDate = "Due date cannot be in the past.";
+    const deadline = (data.deadline || "").trim();
+    if (!deadline) {
+        errors.deadline = "Deadline date and time are required.";
+    } else if (!isValidDeadlineString(deadline)) {
+        errors.deadline = "Please enter a valid deadline date and time.";
+    } else if (!isEdit || deadline !== originalDeadline) {
+        const parsed = parseDeadlineDate(deadline);
+        if (parsed && parsed <= new Date()) {
+            errors.deadline = "Deadline must be in the future.";
         }
     }
 
-    const driveLink = (data.driveLink || "").trim();
-    if (!driveLink) {
-        errors.driveLink = "Google Drive submission link is required.";
-    } else if (!isValidGoogleDriveUrl(driveLink)) {
-        errors.driveLink =
-            "Please enter a valid Google Drive URL (e.g., https://drive.google.com/...).";
+    const oneDriveLink = (data.oneDriveLink || "").trim();
+    if (!oneDriveLink) {
+        errors.oneDriveLink = "OneDrive submission link is required.";
+    } else if (!isValidOneDriveUrl(oneDriveLink)) {
+        errors.oneDriveLink =
+            "Please enter a valid OneDrive or SharePoint URL (e.g., https://onedrive.live.com/... or https://1drv.ms/...).";
     }
 
-    if (!Array.isArray(data.assignedTo) || data.assignedTo.length === 0) {
-        errors.assignedTo = "Please assign this assignment to at least one student.";
+    if (data.submissionType !== "individual" && data.submissionType !== "group") {
+        errors.submissionType = "Please select Individual or Group submission type.";
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors
+    };
+};
+
+/**
+ * Validate course creation form fields.
+ */
+export const validateCourseForm = ({ code, title, semester, description }) => {
+    const errors = {};
+
+    const cleanCode = (code || "").trim();
+    if (!cleanCode) {
+        errors.code = "Course code is required (e.g., CS301).";
+    } else if (cleanCode.length < 2 || cleanCode.length > 16) {
+        errors.code = "Course code must be between 2 and 16 characters.";
+    }
+
+    const cleanTitle = (title || "").trim();
+    if (!cleanTitle) {
+        errors.title = "Course title is required.";
+    } else if (cleanTitle.length < 3 || cleanTitle.length > 100) {
+        errors.title = "Course title must be between 3 and 100 characters.";
+    }
+
+    const cleanSemester = (semester || "").trim();
+    if (!cleanSemester) {
+        errors.semester = "Semester is required (e.g., Fall 2026).";
+    }
+
+    const cleanDescription = (description || "").trim();
+    if (!cleanDescription) {
+        errors.description = "Course description is required.";
+    } else if (cleanDescription.length < 10) {
+        errors.description = "Description must be at least 10 characters.";
+    }
+
+    return {
+        isValid: Object.keys(errors).length === 0,
+        errors
+    };
+};
+
+/**
+ * Validate group creation form fields.
+ */
+export const validateGroupForm = ({ name }) => {
+    const errors = {};
+    const cleanName = (name || "").trim();
+
+    if (!cleanName) {
+        errors.name = "Group name is required.";
+    } else if (cleanName.length < 2) {
+        errors.name = "Group name must be at least 2 characters.";
+    } else if (cleanName.length > 50) {
+        errors.name = "Group name must be 50 characters or fewer.";
     }
 
     return {

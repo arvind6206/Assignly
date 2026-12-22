@@ -3,42 +3,49 @@
     "id": "admin1",
     "name": "Professor Sharma",
     "email": "sharma@example.com",
+    "password": "password123",
     "role": "admin"
   },
   {
     "id": "admin2",
     "name": "Professor Singh",
     "email": "singh@example.com",
+    "password": "password123",
     "role": "admin"
   },
   {
     "id": "student1",
     "name": "Arvind Vishwkarma",
     "email": "arvind@example.com",
+    "password": "password123",
     "role": "student"
   },
   {
     "id": "student2",
     "name": "Rahul Kumar",
     "email": "rahul@example.com",
+    "password": "password123",
     "role": "student"
   },
   {
     "id": "student3",
     "name": "Priya Singh",
     "email": "priya@example.com",
+    "password": "password123",
     "role": "student"
   },
   {
     "id": "student4",
     "name": "Aman Verma",
     "email": "aman@example.com",
+    "password": "password123",
     "role": "student"
   },
   {
     "id": "student5",
     "name": "Sneha Gupta",
     "email": "sneha@example.com",
+    "password": "password123",
     "role": "student"
   }
 ]
