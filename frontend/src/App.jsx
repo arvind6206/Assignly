@@ -7,7 +7,9 @@ import AdminCourseAssignments from "./pages/AdminCourseAssignments";
 import AdminAssignments from "./pages/AdminAssignments";
 import AdminStudents from "./pages/AdminStudents";
 import StudentDashboard from "./pages/StudentDashboard";
+import StudentCourseAssignments from "./pages/StudentCourseAssignments";
 import StudentAssignments from "./pages/StudentAssignments";
+import StudentGroups from "./pages/StudentGroups";
 import StudentProgress from "./pages/StudentProgress";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./routes/ProtectedRoute";
@@ -20,7 +22,7 @@ const App = () => {
             <Routes>
                 <Route path="/" element={<Login />} />
 
-                {/* Admin routes */}
+                {/* Professor routes */}
                 <Route
                     path="/admin"
                     element={
@@ -68,10 +70,28 @@ const App = () => {
                 />
 
                 <Route
+                    path="/student/courses/:courseId"
+                    element={
+                        <ProtectedRoute allowedRole="student">
+                            <StudentCourseAssignments />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
                     path="/student/assignments"
                     element={
                         <ProtectedRoute allowedRole="student">
                             <StudentAssignments />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/student/groups"
+                    element={
+                        <ProtectedRoute allowedRole="student">
+                            <StudentGroups />
                         </ProtectedRoute>
                     }
                 />

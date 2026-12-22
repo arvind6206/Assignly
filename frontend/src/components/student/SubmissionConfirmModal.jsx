@@ -3,18 +3,24 @@ import toast from "react-hot-toast";
 import { useAssignments } from "../../context/AssignmentContext";
 import ConfirmModal from "../common/ConfirmModal";
 
-const SubmissionConfirmModal = ({ assignment, onClose }) => {
+const SubmissionConfirmModal = ({ assignment, group, onClose }) => {
     const { submitAssignment } = useAssignments();
+
+    const isGroup = assignment?.submissionType === "group";
 
     const handleConfirm = () => {
         if (!assignment) return;
 
-        const submitted = submitAssignment(assignment.id);
-        if (submitted) {
-            toast.success(`"${assignment.title}" marked as submitted!`);
+        const result = submitAssignment(assignment.id);
+        if (result.success) {
+            toast.success(
+                isGroup
+                    ? `Group submission acknowledged for "${assignment.title}"!`
+                    : `"${assignment.title}" acknowledged as submitted!`
+            );
             onClose();
         } else {
-            toast.error("This assignment has already been submitted.");
+            toast.error(result.error || "Unable to acknowledge submission.");
             onClose();
         }
     };
@@ -25,23 +31,45 @@ const SubmissionConfirmModal = ({ assignment, onClose }) => {
             onClose={onClose}
             onConfirm={handleConfirm}
             variant="success"
-            title="Confirm Assignment Submission"
+            title={
+                isGroup
+                    ? "Confirm Group Submission"
+                    : "Confirm Assignment Submission"
+            }
             confirmText="Confirm Submission"
-            cancelText="Not Yet"
+            cancelText="Cancel"
         >
             {assignment && (
                 <div className="space-y-2">
                     <p>
-                        Are you sure you want to confirm submission for{" "}
-                        <span className="font-semibold text-slate-900">
-                            {assignment.title}
-                        </span>
-                        ?
+                        {isGroup ? (
+                            <>
+                                As leader of{" "}
+                                <span className="font-semibold text-slate-900">
+                                    {group?.name || "your group"}
+                                </span>
+                                , confirm submission for{" "}
+                                <span className="font-semibold text-slate-900">
+                                    {assignment.title}
+                                </span>
+                                ?
+                            </>
+                        ) : (
+                            <>
+                                Are you sure you want to confirm submission for{" "}
+                                <span className="font-semibold text-slate-900">
+                                    {assignment.title}
+                                </span>
+                                ?
+                            </>
+                        )}
                     </p>
                     <p className="text-xs text-slate-500">
-                        Please verify that you have uploaded your completed file to the
-                        provided Google Drive link before confirming. This action cannot
-                        be undone.
+                        Please ensure the completed work has been uploaded to the OneDrive
+                        submission link.{" "}
+                        {isGroup
+                            ? "All members of your group will see your acknowledgement timestamp."
+                            : "Your submission timestamp will be recorded immediately."}
                     </p>
                 </div>
             )}

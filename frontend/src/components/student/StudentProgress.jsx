@@ -1,44 +1,56 @@
 import { useState } from "react";
-import { Calendar, CheckCircle2, ClipboardList, ExternalLink } from "lucide-react";
+import {
+    CalendarClock,
+    CheckCircle2,
+    ClipboardList,
+    ExternalLink
+} from "lucide-react";
 
-import users from "../../data/user.json";
+import { useAuth } from "../../context/AuthContext";
 import { useAssignments } from "../../context/AssignmentContext";
 import ProgressBar from "../common/ProgressBar";
 import StatusBadge from "../common/StatusBadge";
 import EmptyState from "../common/EmptyState";
 import {
     calculatePercentage,
-    formatDate,
     formatDateTime,
+    formatDeadline,
     isOverdue
 } from "../../utils/helpers";
 
-const professorsById = Object.fromEntries(
-    users.filter((u) => u.role === "admin").map((u) => [u.id, u])
-);
-
 const StudentProgress = () => {
     const [statusFilter, setStatusFilter] = useState("all");
-    const { myAssignments, getSubmissionRecord } = useAssignments();
+    const { users } = useAuth();
+    const { courses, myAssignments, getSubmissionRecord } = useAssignments();
+
+    const usersById = Object.fromEntries(users.map((u) => [u.id, u]));
+    const coursesById = Object.fromEntries(courses.map((c) => [c.id, c]));
 
     const enriched = myAssignments.map((assignment) => {
         const submission = getSubmissionRecord(assignment.id);
         const isSubmitted = Boolean(submission);
-        const overdue = !isSubmitted && isOverdue(assignment.dueDate);
+        const overdue = !isSubmitted && isOverdue(assignment.deadline);
         const status = isSubmitted ? "submitted" : overdue ? "overdue" : "pending";
+        const course = coursesById[assignment.courseId];
+        const professor = usersById[assignment.createdBy];
+        const acknowledger = submission?.acknowledgedBy
+            ? usersById[submission.acknowledgedBy]
+            : null;
 
         return {
             assignment,
             submission,
             status,
-            professorName: professorsById[assignment.createdBy]?.name || "Professor"
+            courseCode: course?.code,
+            professorName: professor?.name || "Professor",
+            acknowledgerName: acknowledger?.name || "Leader"
         };
     });
 
     const total = enriched.length;
-    const submittedCount = enriched.filter((item) => item.status === "submitted").length;
-    const pendingCount = enriched.filter((item) => item.status === "pending").length;
-    const overdueCount = enriched.filter((item) => item.status === "overdue").length;
+    const submittedCount = enriched.filter((i) => i.status === "submitted").length;
+    const pendingCount = enriched.filter((i) => i.status === "pending").length;
+    const overdueCount = enriched.filter((i) => i.status === "overdue").length;
     const progressPercent = calculatePercentage(submittedCount, total);
 
     const filtered = enriched.filter((item) =>
@@ -55,8 +67,10 @@ const StudentProgress = () => {
                             Overall Academic Progress
                         </h2>
                         <p className="mt-1 text-sm text-slate-500">
-                            You have completed {submittedCount} out of {total} assigned{" "}
-                            {total === 1 ? "assignment" : "assignments"}.
+                            You have completed {submittedCount} out of {total}{" "}
+                            {total === 1 ? "assignment" : "assignments"} across{" "}
+                            {courses.length}{" "}
+                            {courses.length === 1 ? "course" : "courses"}.
                         </p>
                     </div>
 
@@ -97,7 +111,7 @@ const StudentProgress = () => {
                 </div>
             </section>
 
-            {/* Assignment Status Breakdown */}
+            {/* Assignment Breakdown */}
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                 <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h2 className="text-lg font-bold text-slate-900">
@@ -130,55 +144,78 @@ const StudentProgress = () => {
                 {total === 0 ? (
                     <EmptyState
                         icon={ClipboardList}
-                        title="No assignments assigned yet"
-                        description="Once your professors allocate assignments to you, your progress breakdown will appear here."
+                        title="No assignments yet"
+                        description="Enroll in courses to track your assignment progress."
                     />
                 ) : filtered.length === 0 ? (
                     <EmptyState
                         icon={CheckCircle2}
                         title={`No ${statusFilter} assignments`}
-                        description="Try switching the filter above to inspect other assignments."
+                        description="Try switching the filter above to view other assignments."
                     />
                 ) : (
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                        {filtered.map(({ assignment, submission, status, professorName }) => (
-                            <div
-                                key={assignment.id}
-                                className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                                <div className="min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h3 className="text-sm font-bold text-slate-900">
-                                            {assignment.title}
-                                        </h3>
-                                        <StatusBadge status={status} />
-                                    </div>
-
-                                    <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                                        <span>By {professorName}</span>
-                                        <span className="inline-flex items-center gap-1">
-                                            <Calendar size={12} />
-                                            Due {formatDate(assignment.dueDate)}
-                                        </span>
-                                        {submission?.submittedAt && (
-                                            <span className="font-medium text-green-700">
-                                                Submitted {formatDateTime(submission.submittedAt)}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <a
-                                    href={assignment.driveLink}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
+                        {filtered.map(
+                            ({
+                                assignment,
+                                submission,
+                                status,
+                                courseCode,
+                                professorName,
+                                acknowledgerName
+                            }) => (
+                                <div
+                                    key={assignment.id}
+                                    className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
                                 >
-                                    <ExternalLink size={13} />
-                                    Drive Link
-                                </a>
-                            </div>
-                        ))}
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {courseCode && (
+                                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                                    {courseCode}
+                                                </span>
+                                            )}
+                                            <h3 className="text-sm font-bold text-slate-900">
+                                                {assignment.title}
+                                            </h3>
+                                            <StatusBadge status={status} />
+                                        </div>
+
+                                        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                                            <span>{professorName}</span>
+                                            <span className="capitalize">
+                                                {assignment.submissionType}
+                                            </span>
+                                            <span className="inline-flex items-center gap-1">
+                                                <CalendarClock size={12} />
+                                                Due {formatDeadline(assignment.deadline)}
+                                            </span>
+                                            {submission?.submittedAt && (
+                                                <span className="font-medium text-green-700">
+                                                    {assignment.submissionType === "group"
+                                                        ? `Acknowledged by ${acknowledgerName} on ${formatDateTime(
+                                                              submission.submittedAt
+                                                          )}`
+                                                        : `Acknowledged ${formatDateTime(
+                                                              submission.submittedAt
+                                                          )}`}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <a
+                                        href={assignment.oneDriveLink}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
+                                    >
+                                        <ExternalLink size={13} />
+                                        OneDrive Link
+                                    </a>
+                                </div>
+                            )
+                        )}
                     </div>
                 )}
             </section>
