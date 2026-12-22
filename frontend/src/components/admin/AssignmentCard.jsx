@@ -1,9 +1,9 @@
 import {
-    Calendar,
-    Clock,
+    CalendarClock,
     ExternalLink,
     Pencil,
     Trash2,
+    UserCheck,
     Users,
     Eye
 } from "lucide-react";
@@ -12,80 +12,114 @@ import Button from "../common/Button";
 import ProgressBar from "../common/ProgressBar";
 import {
     calculatePercentage,
-    formatDate,
+    formatDeadline,
     isOverdue
 } from "../../utils/helpers";
 
 const AssignmentCard = ({
     assignment,
-    submittedCount = 0,
+    courseCode,
+    progressStats,
     onEdit,
     onDelete,
     onViewSubmissions
 }) => {
-    const assignedCount = Array.isArray(assignment.assignedTo)
-        ? assignment.assignedTo.length
-        : 0;
+    const {
+        submittedCount = 0,
+        totalCount = 0,
+        unitLabel = "students"
+    } = progressStats || {};
 
-    const pendingCount = Math.max(0, assignedCount - submittedCount);
-    const completion = calculatePercentage(submittedCount, assignedCount);
-    const pastDeadline = isOverdue(assignment.dueDate);
+    const pendingCount = Math.max(0, totalCount - submittedCount);
+    const completion = calculatePercentage(submittedCount, totalCount);
+    const pastDeadline = isOverdue(assignment.deadline);
+    const isGroup = assignment.submissionType === "group";
 
     return (
-        <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-all duration-150 hover:border-slate-300 hover:shadow-md">
+        <article
+            className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-2xs transition-all duration-150 hover:shadow-md ${
+                pastDeadline && pendingCount > 0
+                    ? "border-red-200 hover:border-red-300"
+                    : "border-slate-200 hover:border-slate-300"
+            }`}
+        >
             <div>
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-base font-bold leading-snug text-slate-900">
-                        {assignment.title}
-                    </h3>
+                {/* Top badges */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {courseCode && (
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                                {courseCode}
+                            </span>
+                        )}
+
+                        <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                                isGroup
+                                    ? "border-violet-200 bg-violet-50 text-violet-700"
+                                    : "border-indigo-200 bg-indigo-50 text-indigo-700"
+                            }`}
+                        >
+                            {isGroup ? <Users size={12} /> : <UserCheck size={12} />}
+                            {isGroup ? "Group" : "Individual"}
+                        </span>
+                    </div>
 
                     {pastDeadline && pendingCount > 0 && (
-                        <span className="shrink-0 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                            Past Due
+                        <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                            Past Deadline
                         </span>
                     )}
                 </div>
+
+                {/* Title & description */}
+                <h3 className="mt-3 text-base font-bold leading-snug text-slate-900">
+                    {assignment.title}
+                </h3>
 
                 <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">
                     {assignment.description}
                 </p>
 
-                {/* Dates */}
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1.5">
-                        <Clock size={14} className="text-slate-400" />
-                        Created {formatDate(assignment.createdAt)}
-                    </span>
-
-                    <span
-                        className={`inline-flex items-center gap-1.5 font-medium ${
+                {/* Deadline */}
+                <div className="mt-4 flex items-center gap-1.5 text-xs">
+                    <CalendarClock
+                        size={14}
+                        className={
                             pastDeadline && pendingCount > 0
                                 ? "text-red-600"
-                                : "text-slate-600"
+                                : "text-slate-400"
+                        }
+                    />
+                    <span
+                        className={`font-semibold ${
+                            pastDeadline && pendingCount > 0
+                                ? "text-red-600"
+                                : "text-slate-700"
                         }`}
                     >
-                        <Calendar size={14} />
-                        Due {formatDate(assignment.dueDate)}
+                        Due {formatDeadline(assignment.deadline)}
                     </span>
                 </div>
 
-                {/* Submission Metrics */}
+                {/* Summary Counts */}
                 <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
                     <div>
-                        <p className="text-xs text-slate-500">Assigned</p>
+                        <p className="text-[11px] text-slate-500">
+                            Total {unitLabel}
+                        </p>
                         <p className="mt-0.5 text-sm font-bold text-slate-900">
-                            {assignedCount}
+                            {totalCount}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs text-slate-500">Submitted</p>
+                        <p className="text-[11px] text-slate-500">Submitted</p>
                         <p className="mt-0.5 text-sm font-bold text-green-600">
                             {submittedCount}
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs text-slate-500">Pending</p>
+                        <p className="text-[11px] text-slate-500">Pending</p>
                         <p className="mt-0.5 text-sm font-bold text-amber-600">
                             {pendingCount}
                         </p>
@@ -96,23 +130,23 @@ const AssignmentCard = ({
                 <div className="mt-4">
                     <ProgressBar
                         value={completion}
-                        label="Class completion"
+                        label={`${submittedCount} of ${totalCount} ${unitLabel} submitted`}
                         color="auto"
                     />
                 </div>
             </div>
 
-            {/* Footer actions */}
+            {/* Footer Actions */}
             <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <a
-                        href={assignment.driveLink}
+                        href={assignment.oneDriveLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
                     >
                         <ExternalLink size={14} />
-                        Google Drive Folder
+                        OneDrive Link
                     </a>
 
                     <Button
@@ -121,7 +155,7 @@ const AssignmentCard = ({
                         onClick={() => onViewSubmissions(assignment)}
                     >
                         <Eye size={14} />
-                        View Submissions
+                        View Tracking
                     </Button>
                 </div>
 
@@ -147,13 +181,6 @@ const AssignmentCard = ({
                         Delete
                     </Button>
                 </div>
-
-                {assignedCount === 0 && (
-                    <p className="flex items-center gap-1.5 text-xs text-amber-600">
-                        <Users size={13} />
-                        No students assigned yet.
-                    </p>
-                )}
             </div>
         </article>
     );

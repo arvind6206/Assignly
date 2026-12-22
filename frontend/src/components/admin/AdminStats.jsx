@@ -1,8 +1,8 @@
 import {
+    BookOpen,
     ClipboardList,
     Users,
     CheckCircle2,
-    Clock,
     TrendingUp
 } from "lucide-react";
 
@@ -11,63 +11,64 @@ import { useAssignments } from "../../context/AssignmentContext";
 import { calculatePercentage } from "../../utils/helpers";
 
 const AdminStats = () => {
-    const { myAssignments, getAssignmentSubmissions } = useAssignments();
+    const { courses, myAssignments, getAssignmentProgressStats } = useAssignments();
 
-    const totalAssignments = myAssignments.length;
-
-    const uniqueStudentIds = new Set();
-    let totalExpected = 0;
-    let totalCompleted = 0;
-
-    myAssignments.forEach((assignment) => {
-        const assigned = Array.isArray(assignment.assignedTo)
-            ? assignment.assignedTo
-            : [];
-
-        assigned.forEach((studentId) => uniqueStudentIds.add(studentId));
-        totalExpected += assigned.length;
-        totalCompleted += getAssignmentSubmissions(assignment.id).length;
+    const uniqueStudents = new Set();
+    courses.forEach((course) => {
+        course.enrolledStudents.forEach((id) => uniqueStudents.add(id));
     });
 
-    const totalPending = Math.max(0, totalExpected - totalCompleted);
-    const overallCompletion = calculatePercentage(totalCompleted, totalExpected);
+    let totalSubmitted = 0;
+    let totalExpected = 0;
+
+    myAssignments.forEach((assignment) => {
+        const { submittedCount, totalCount } =
+            getAssignmentProgressStats(assignment);
+        totalSubmitted += submittedCount;
+        totalExpected += totalCount;
+    });
+
+    const overallCompletion = calculatePercentage(totalSubmitted, totalExpected);
 
     return (
-        <section aria-label="Professor statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <section
+            aria-label="Professor statistics"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+        >
             <StatCard
-                title="Total Assignments"
-                value={totalAssignments}
-                subtitle="Created by you"
-                icon={ClipboardList}
+                title="Courses Taught"
+                value={courses.length}
+                subtitle="Active this semester"
+                icon={BookOpen}
                 color="indigo"
             />
             <StatCard
-                title="Assigned Students"
-                value={uniqueStudentIds.size}
-                subtitle="Unique students"
-                icon={Users}
+                title="Assignments"
+                value={myAssignments.length}
+                subtitle="Across your courses"
+                icon={ClipboardList}
                 color="slate"
             />
             <StatCard
-                title="Completed"
-                value={totalCompleted}
-                subtitle="Submissions received"
+                title="Enrolled Students"
+                value={uniqueStudents.size}
+                subtitle="Unique learners"
+                icon={Users}
+                color="indigo"
+            />
+            <StatCard
+                title="Acknowledgements"
+                value={totalSubmitted}
+                subtitle={`Out of ${totalExpected} expected`}
                 icon={CheckCircle2}
                 color="green"
             />
             <StatCard
-                title="Pending"
-                value={totalPending}
-                subtitle="Awaiting submission"
-                icon={Clock}
-                color="amber"
-            />
-            <StatCard
                 title="Completion Rate"
                 value={`${overallCompletion}%`}
-                subtitle={`${totalCompleted} of ${totalExpected} tasks`}
+                subtitle="Overall across courses"
                 icon={TrendingUp}
-                color="indigo"
+                color="amber"
             />
         </section>
     );

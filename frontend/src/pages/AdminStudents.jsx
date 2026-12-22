@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Calendar, Eye, Mail, Search, Users } from "lucide-react";
+import { CalendarClock, Eye, Mail, Search, Users } from "lucide-react";
 
-import users from "../data/user.json";
+import { useAuth } from "../context/AuthContext";
 import { useAssignments } from "../context/AssignmentContext";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import ProgressBar from "../components/common/ProgressBar";
@@ -11,30 +11,45 @@ import Button from "../components/common/Button";
 import EmptyState from "../components/common/EmptyState";
 import {
     calculatePercentage,
-    formatDate,
     formatDateTime,
+    formatDeadline,
     getInitials,
     isOverdue
 } from "../utils/helpers";
 
-const allStudents = users.filter((user) => user.role === "student");
-
 const AdminStudents = () => {
-    const { myAssignments, getSubmissionRecord } = useAssignments();
+    const { users } = useAuth();
+    const {
+        courses,
+        myAssignments,
+        getSubmissionRecord,
+        getUserGroupForCourse
+    } = useAssignments();
+
+    const allStudents = users.filter((u) => u.role === "student");
+    const usersById = Object.fromEntries(users.map((u) => [u.id, u]));
 
     const [searchQuery, setSearchQuery] = useState("");
-    const [selectedAssignmentId, setSelectedAssignmentId] = useState("all");
+    const [selectedCourseId, setSelectedCourseId] = useState("all");
     const [selectedStudent, setSelectedStudent] = useState(null);
 
-    const relevantAssignments =
-        selectedAssignmentId === "all"
-            ? myAssignments
-            : myAssignments.filter((item) => item.id === selectedAssignmentId);
+    const relevantCourses =
+        selectedCourseId === "all"
+            ? courses
+            : courses.filter((c) => c.id === selectedCourseId);
+
+    const relevantCourseIds = new Set(relevantCourses.map((c) => c.id));
 
     const studentSummaries = allStudents
         .map((student) => {
-            const assignedTasks = relevantAssignments.filter((assignment) =>
-                assignment.assignedTo.includes(student.id)
+            const enrolledCourseIds = new Set(
+                relevantCourses
+                    .filter((c) => c.enrolledStudents.includes(student.id))
+                    .map((c) => c.id)
+            );
+
+            const assignedTasks = myAssignments.filter(
+                (a) => relevantCourseIds.has(a.courseId) && enrolledCourseIds.has(a.courseId)
             );
 
             let submitted = 0;
@@ -42,9 +57,9 @@ const AdminStudents = () => {
             let pending = 0;
 
             const details = assignedTasks.map((assignment) => {
-                const submission = getSubmissionRecord(assignment.id, student.id);
-                const isSubmitted = Boolean(submission);
-                const pastDue = !isSubmitted && isOverdue(assignment.dueDate);
+                const sub = getSubmissionRecord(assignment.id, student.id);
+                const isSubmitted = Boolean(sub);
+                const pastDue = !isSubmitted && isOverdue(assignment.deadline);
                 const status = isSubmitted
                     ? "submitted"
                     : pastDue
@@ -55,15 +70,25 @@ const AdminStudents = () => {
                 else if (status === "overdue") overdue += 1;
                 else pending += 1;
 
+                const group =
+                    assignment.submissionType === "group"
+                        ? getUserGroupForCourse(assignment.courseId, student.id)
+                        : null;
+
                 return {
                     assignment,
                     status,
-                    submittedAt: submission?.submittedAt || null
+                    submittedAt: sub?.submittedAt || null,
+                    acknowledgedByName: sub?.acknowledgedBy
+                        ? usersById[sub.acknowledgedBy]?.name
+                        : null,
+                    groupName: group?.name || null
                 };
             });
 
             return {
                 student,
+                enrolledCount: enrolledCourseIds.size,
                 assignedCount: assignedTasks.length,
                 submitted,
                 pending,
@@ -80,12 +105,7 @@ const AdminStudents = () => {
                 entry.student.email.toLowerCase().includes(query);
 
             if (!matchesSearch) return false;
-
-            if (selectedAssignmentId !== "all") {
-                return entry.assignedCount > 0;
-            }
-
-            return true;
+            return entry.enrolledCount > 0;
         });
 
     const activeStudentSummary = selectedStudent
@@ -100,7 +120,7 @@ const AdminStudents = () => {
                     Student Tracking
                 </h1>
                 <p className="mt-1 text-sm text-slate-500">
-                    Monitor individual student progress across your assigned coursework.
+                    Monitor individual and group submission progress across your courses.
                 </p>
             </div>
 
@@ -122,19 +142,19 @@ const AdminStudents = () => {
                 </div>
 
                 <div className="w-full sm:w-64">
-                    <label htmlFor="assignment-filter" className="sr-only">
-                        Filter by assignment
+                    <label htmlFor="course-student-filter" className="sr-only">
+                        Filter by course
                     </label>
                     <select
-                        id="assignment-filter"
-                        value={selectedAssignmentId}
-                        onChange={(e) => setSelectedAssignmentId(e.target.value)}
+                        id="course-student-filter"
+                        value={selectedCourseId}
+                        onChange={(e) => setSelectedCourseId(e.target.value)}
                         className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700 outline-none transition-all focus:border-indigo-600 focus:bg-white focus:ring-4 focus:ring-indigo-100"
                     >
-                        <option value="all">All My Assignments</option>
-                        {myAssignments.map((assignment) => (
-                            <option key={assignment.id} value={assignment.id}>
-                                {assignment.title}
+                        <option value="all">All My Courses</option>
+                        {courses.map((course) => (
+                            <option key={course.id} value={course.id}>
+                                {course.code} — {course.title}
                             </option>
                         ))}
                     </select>
@@ -142,23 +162,23 @@ const AdminStudents = () => {
             </div>
 
             {/* Student Cards */}
-            {myAssignments.length === 0 ? (
+            {courses.length === 0 ? (
                 <EmptyState
                     icon={Users}
-                    title="No assignments to track"
-                    description="Create assignments first to view student submission progress."
+                    title="No courses available"
+                    description="Create a course first to track enrolled students."
                 />
             ) : studentSummaries.length === 0 ? (
                 <EmptyState
                     icon={Search}
                     title="No matching students"
-                    description="No students match your current search or assignment filter."
+                    description="No enrolled students match your current search or course filter."
                     action={
                         <Button
                             variant="outline"
                             onClick={() => {
                                 setSearchQuery("");
-                                setSelectedAssignmentId("all");
+                                setSelectedCourseId("all");
                             }}
                         >
                             Reset Filters
@@ -199,13 +219,13 @@ const AdminStudents = () => {
 
                                     <div className="mt-4 grid grid-cols-4 gap-2 rounded-xl bg-slate-50 p-3 text-center">
                                         <div>
-                                            <p className="text-[11px] text-slate-500">Assigned</p>
+                                            <p className="text-[11px] text-slate-500">Tasks</p>
                                             <p className="mt-0.5 text-sm font-bold text-slate-900">
                                                 {assignedCount}
                                             </p>
                                         </div>
                                         <div>
-                                            <p className="text-[11px] text-slate-500">Submitted</p>
+                                            <p className="text-[11px] text-slate-500">Done</p>
                                             <p className="mt-0.5 text-sm font-bold text-green-600">
                                                 {submitted}
                                             </p>
@@ -267,7 +287,7 @@ const AdminStudents = () => {
                         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                             <ProgressBar
                                 value={activeStudentSummary.completion}
-                                label={`${activeStudentSummary.submitted} of ${activeStudentSummary.assignedCount} assignments submitted`}
+                                label={`${activeStudentSummary.submitted} of ${activeStudentSummary.assignedCount} assignments completed`}
                                 color="auto"
                             />
                         </div>
@@ -275,31 +295,54 @@ const AdminStudents = () => {
                         {activeStudentSummary.details.length === 0 ? (
                             <EmptyState
                                 icon={Users}
-                                title="No assignments allocated"
-                                description="This student has not been assigned any of the selected assignments."
+                                title="No assignments yet"
+                                description="No assignments have been published in this student's enrolled courses."
                             />
                         ) : (
                             <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                                 {activeStudentSummary.details.map(
-                                    ({ assignment, status, submittedAt }) => (
+                                    ({
+                                        assignment,
+                                        status,
+                                        submittedAt,
+                                        acknowledgedByName,
+                                        groupName
+                                    }) => (
                                         <div
                                             key={assignment.id}
                                             className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
                                         >
                                             <div>
-                                                <p className="text-sm font-bold text-slate-900">
-                                                    {assignment.title}
-                                                </p>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="text-sm font-bold text-slate-900">
+                                                        {assignment.title}
+                                                    </p>
+                                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                                                        {assignment.submissionType === "group"
+                                                            ? groupName
+                                                                ? `Group: ${groupName}`
+                                                                : "Group (Not joined)"
+                                                            : "Individual"}
+                                                    </span>
+                                                </div>
+
                                                 <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">
-                                                    <Calendar size={12} />
-                                                    Due {formatDate(assignment.dueDate)}
+                                                    <CalendarClock size={12} />
+                                                    Due {formatDeadline(assignment.deadline)}
                                                 </p>
                                             </div>
 
                                             <div className="flex flex-wrap items-center gap-3">
                                                 {submittedAt && (
                                                     <span className="text-xs text-slate-500">
-                                                        Submitted {formatDateTime(submittedAt)}
+                                                        {assignment.submissionType === "group" &&
+                                                        acknowledgedByName
+                                                            ? `By ${acknowledgedByName} on ${formatDateTime(
+                                                                  submittedAt
+                                                              )}`
+                                                            : `Submitted ${formatDateTime(
+                                                                  submittedAt
+                                                              )}`}
                                                     </span>
                                                 )}
                                                 <StatusBadge status={status} />

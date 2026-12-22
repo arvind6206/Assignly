@@ -7,6 +7,7 @@ import AssignmentForm from "./AssignmentForm";
 import SubmissionTracker from "./SubmissionTracker";
 
 const AssignmentModals = ({
+    courseId,
     isFormOpen,
     editingAssignment,
     deletingAssignment,
@@ -60,17 +61,18 @@ const AssignmentModals = ({
             <Modal
                 isOpen={isFormOpen}
                 onClose={onCloseForm}
-                title={editingAssignment ? "Edit Assignment" : "Create New Assignment"}
+                title={editingAssignment ? "Edit Assignment" : "Create Assignment"}
                 subtitle={
                     editingAssignment
-                        ? "Update details, deadline, or assigned students."
-                        : "Fill in the details and allocate students to this assignment."
+                        ? "Update details, deadline, OneDrive link, or submission type."
+                        : "Set the deadline, OneDrive link, and Individual or Group mode."
                 }
                 size="lg"
             >
                 <AssignmentForm
-                    key={editingAssignment?.id || "new"}
+                    key={editingAssignment?.id || `new-${courseId || "any"}`}
                     initialData={editingAssignment}
+                    courseId={courseId}
                     onSubmit={handleFormSubmit}
                     onCancel={onCloseForm}
                 />
@@ -87,17 +89,25 @@ const AssignmentModals = ({
                 cancelText="Cancel"
                 message={
                     deletingAssignment
-                        ? `Are you sure you want to delete "${deletingAssignment.title}"? All associated student submission records will also be permanently removed.`
+                        ? `Are you sure you want to delete "${deletingAssignment.title}"? All associated submission records will be removed.`
                         : ""
                 }
             />
 
-            {/* Student Submission Tracker Modal */}
+            {/* Drill-down Submission Tracker Modal */}
             <Modal
                 isOpen={Boolean(trackingAssignment)}
                 onClose={onCloseTracker}
-                title={trackingAssignment ? `Submissions: ${trackingAssignment.title}` : "Submissions"}
-                subtitle="Track individual student submission statuses and timestamps."
+                title={
+                    trackingAssignment
+                        ? `Submission Tracking: ${trackingAssignment.title}`
+                        : "Submission Tracking"
+                }
+                subtitle={
+                    trackingAssignment?.submissionType === "group"
+                        ? "Drill-down of group acknowledgements, leaders, and members."
+                        : "Drill-down of individual student acknowledgements and pending status."
+                }
                 size="lg"
             >
                 <SubmissionTracker assignment={trackingAssignment} />
