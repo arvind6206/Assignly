@@ -28,49 +28,51 @@ const loadUsers = () => {
         if (!existing) {
             byId.set(seedUser.id, seedUser);
         } else if (!existing.password) {
-            byId.set(seedUser.id, { ...seedUser, ...existing, password: seedUser.password });
+            byId.set(seedUser.id, {
+                ...seedUser,
+                ...existing,
+                password: seedUser.password
+            });
         }
     });
 
     return Array.from(byId.values());
 };
 
+const resolveInitialSession = (allUsers) => {
+    const token = getSessionToken();
+    const payload = parseSimulatedJwt(token);
+    if (!payload) {
+        clearSessionToken();
+        return { token: null, user: null };
+    }
+
+    const matchedUser = allUsers.find((item) => item.id === payload.sub) || null;
+    if (!matchedUser) {
+        clearSessionToken();
+        removeData("userId");
+        return { token: null, user: null };
+    }
+
+    return { token, user: matchedUser };
+};
+
 export const AuthProvider = ({ children }) => {
     const [users, setUsers] = useState(loadUsers);
 
-    const [sessionToken, setSessionToken] = useState(() => {
-        const token = getSessionToken();
-        return parseSimulatedJwt(token) ? token : null;
-    });
-
-    const [user, setUser] = useState(() => {
-        const token = getSessionToken();
-        const payload = parseSimulatedJwt(token);
-        if (!payload) return null;
-
-        const allUsers = loadUsers();
-        return allUsers.find((item) => item.id === payload.sub) || null;
-    });
+    const [sessionState, setSessionState] = useState(() =>
+        resolveInitialSession(loadUsers())
+    );
 
     useEffect(() => {
         saveData(USERS_STORAGE_KEY, users);
     }, [users]);
 
-    // Clear invalid/stale token if user record no longer resolves
-    useEffect(() => {
-        if (sessionToken && !user) {
-            clearSessionToken();
-            removeData("userId");
-            setSessionToken(null);
-        }
-    }, [sessionToken, user]);
-
     const establishSession = (account) => {
         const token = createSimulatedJwt(account);
         saveSessionToken(token);
         saveData("userId", account.id);
-        setSessionToken(token);
-        setUser(account);
+        setSessionState({ token, user: account });
         return account;
     };
 
@@ -125,11 +127,13 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         clearSessionToken();
         removeData("userId");
-        setSessionToken(null);
-        setUser(null);
+        setSessionState({ token: null, user: null });
     };
 
-    const isAuthenticated = Boolean(user && sessionToken && parseSimulatedJwt(sessionToken));
+    const { token: sessionToken, user } = sessionState;
+    const isAuthenticated = Boolean(
+        user && sessionToken && parseSimulatedJwt(sessionToken)
+    );
 
     return (
         <AuthContext.Provider
