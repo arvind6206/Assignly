@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+   import { Link } from "react-router-dom";
 import { ArrowLeft, Compass } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
